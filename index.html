@@ -1,0 +1,379 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UPC Finder</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+
+<style>
+:root{--teal:#087f8c;--dark:#123b40;--bg:#f3f7f8;--border:#dce6e8;--text:#183238;--muted:#71858a}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:white;border-bottom:1px solid var(--border);padding:17px}
+.header-inner{max-width:1000px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-size:23px;font-weight:bold;color:var(--teal)}
+.logo span{color:var(--dark)}
+main{max-width:900px;margin:32px auto;padding:0 15px}
+.hero{text-align:center;margin-bottom:24px}
+.hero h1{font-size:29px;margin:0 0 8px}
+.hero p{color:var(--muted)}
+.search-box,.admin,.item{background:white;border:1px solid var(--border);border-radius:13px;padding:18px}
+.search-row{display:flex;gap:9px}
+input,select{width:100%;padding:13px;border:1px solid var(--border);border-radius:9px;font-size:15px}
+button{background:var(--teal);color:white;border:0;border-radius:9px;padding:12px 16px;font-weight:bold;cursor:pointer}
+button.secondary{background:#e8f1f2;color:var(--dark)}
+.filters{margin-top:12px}
+.filters select{max-width:220px}
+.status{font-size:13px;color:var(--muted);margin-top:12px}
+.section-title{display:flex;justify-content:space-between;margin:24px 0 12px}
+.section-title h2{font-size:18px;margin:0}
+.results{display:grid;gap:12px}
+.product-top{display:flex;gap:13px;align-items:center}
+.product-image{width:65px;height:65px;object-fit:contain;border:1px solid var(--border);border-radius:8px}
+.product-info{min-width:0}
+.product-info h3{margin:0 0 7px}
+.meta{font-size:13px;color:var(--muted);margin-bottom:7px}
+.code{font-family:monospace;font-size:16px;font-weight:bold}
+.barcode-panel{margin-top:16px;padding:12px;border:1px solid var(--border);border-radius:10px;background:#fbfdfd}
+.barcode-heading{font-size:12px;color:var(--muted)}
+.barcode-scroll{overflow-x:auto;text-align:center;padding:10px 0}
+.barcode-svg{max-width:100%;height:auto}
+.barcode-actions,.admin-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.barcode-actions button{font-size:12px}
+.hint{text-align:center;padding:25px;background:white;border-radius:12px;color:var(--muted)}
+.admin{margin-top:28px}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.full{grid-column:1/-1}
+.hidden{display:none!important}
+.note{font-size:12px;color:var(--muted)}
+footer{text-align:center;padding:30px;color:var(--muted);font-size:12px}
+@media(max-width:600px){
+ main{margin:22px auto}.hero h1{font-size:25px}
+ .search-row{flex-direction:column}.filters select{max-width:none}
+ .admin-grid{grid-template-columns:1fr}.full{grid-column:auto}
+}
+@media print{
+ header,.hero,.search-box,.section-title,footer,.admin,.barcode-actions{display:none!important}
+ main{margin:0;padding:0}.item{display:none!important;border:0}
+ .item.print-target{display:block!important}
+ .barcode-panel{border:0}.barcode-scroll{overflow:visible}
+}
+</style>
+</head>
+
+<body>
+<header>
+<div class="header-inner">
+<div class="logo">UPC <span>Finder</span></div>
+<button class="secondary" id="adminToggle">Admin Login</button>
+</div>
+</header>
+
+<main>
+<section class="hero">
+<h1>Find Product Barcodes</h1>
+<p>Search products by name, item code or UPC / EAN barcode.</p>
+</section>
+
+<section class="search-box">
+<div class="search-row">
+<input id="searchInput" placeholder="Enter product name or barcode">
+<button id="searchButton">Search</button>
+</div>
+<div class="filters">
+<select id="searchMode">
+<option value="auto">Search All Fields</option>
+<option value="name">Product Name</option>
+<option value="item_code">Item Code</option>
+<option value="barcode">UPC / EAN Barcode</option>
+</select>
+</div>
+<div class="status" id="status">Ready to search.</div>
+</section>
+
+<div class="section-title">
+<h2>Search Results</h2>
+<span class="status" id="count">Loading...</span>
+</div>
+
+<section class="results" id="results">
+<div class="hint">Loading products...</div>
+</section>
+
+<section class="admin hidden" id="adminPanel">
+<h2>Admin Panel</h2>
+
+<div id="loginArea">
+<input id="adminEmail" type="email" placeholder="Admin email">
+<br><br>
+<input id="adminPassword" type="password" placeholder="Password">
+<div class="admin-buttons">
+<button id="loginButton">Login</button>
+</div>
+</div>
+
+<div id="adminTools" class="hidden">
+<h3>Add New Product</h3>
+<div class="admin-grid">
+<input id="pName" placeholder="Product Name *">
+<input id="pBrand" placeholder="Brand">
+<input id="pItem" placeholder="Item Code">
+<input id="pBarcode" placeholder="UPC / EAN Barcode *">
+<input id="pImage" class="full" placeholder="Product Image URL (optional)">
+</div>
+<div class="admin-buttons">
+<button id="addButton">Add Product</button>
+<button class="secondary" id="logoutButton">Logout</button>
+</div>
+
+<hr style="border:0;border-top:1px solid #ddd;margin:22px 0">
+<h3>Bulk Upload CSV</h3>
+<p class="note">CSV columns: name, barcode, brand, item_code, image_url</p>
+<input type="file" id="csvFile" accept=".csv">
+<div class="admin-buttons">
+<button id="uploadButton">Upload CSV</button>
+</div>
+<p id="adminStatus" class="status"></p>
+</div>
+</section>
+</main>
+
+<footer>UPC Finder • Product Barcode Search</footer>
+
+<script>
+const SUPABASE_URL="https://otppiqixzuovqxsnwftd.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_75s2hGYhLuTjTqS25ccdnw_ZOsQy15p";
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+let currentResults=[];
+
+function status(m){$("status").textContent=m}
+function adminStatus(m){$("adminStatus").textContent=m}
+function escapeHtml(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function validGs1CheckDigit(code){
+ if(!/^\d+$/.test(code)||code.length<2)return false;
+ const digits=code.slice(0,-1).split("").reverse().map(Number);
+ let sum=0;
+ digits.forEach((n,i)=>sum+=n*(i%2===0?3:1));
+ return (10-(sum%10))%10===Number(code.slice(-1));
+}
+
+function barcodeFormat(code){
+ if(/^\d{8}$/.test(code)&&validGs1CheckDigit(code))return "EAN8";
+ if(/^\d{12}$/.test(code)&&validGs1CheckDigit(code))return "UPC";
+ if(/^\d{13}$/.test(code)&&validGs1CheckDigit(code))return "EAN13";
+ return "CODE128";
+}
+
+async function loadCount(){
+ const {count,error}=await db.from("products").select("*",{count:"exact",head:true});
+ $("count").textContent=error?"Products":(count??0)+" products";
+}
+
+function render(rows){
+ currentResults=rows;
+ if(!rows.length){
+  $("results").innerHTML='<div class="hint">No matching products found.</div>';
+  return;
+ }
+
+ $("results").innerHTML=rows.map((p,i)=>`
+ <article class="item" id="product-${i}">
+ <div class="product-top">
+ ${p.image_url?`<img class="product-image" src="${escapeHtml(p.image_url)}" alt="">`:""}
+ <div class="product-info">
+ <h3>${escapeHtml(p.name)}</h3>
+ <div class="meta">${escapeHtml(p.brand||"")}${p.item_code?" • Item: "+escapeHtml(p.item_code):""}</div>
+ <div class="code">${escapeHtml(p.barcode)}</div>
+ </div>
+ </div>
+ <div class="barcode-panel">
+ <div class="barcode-heading">GENERATED BARCODE • ${barcodeFormat(String(p.barcode||""))}</div>
+ <div class="barcode-scroll"><svg class="barcode-svg" id="barcode-${i}"></svg></div>
+ <div class="barcode-actions">
+ <button class="secondary" data-action="copy" data-index="${i}">Copy Barcode</button>
+ <button class="secondary" data-action="download" data-index="${i}">Download</button>
+ <button data-action="print" data-index="${i}">Print</button>
+ </div>
+ </div>
+ </article>`).join("");
+
+ rows.forEach((p,i)=>{
+  const code=String(p.barcode||"").trim();
+  const svg=$("barcode-"+i);
+  if(!svg||!code)return;
+  try{
+   JsBarcode(svg,code,{
+    format:barcodeFormat(code),
+    lineColor:"#111",
+    background:"#fff",
+    width:2,
+    height:75,
+    displayValue:true,
+    fontSize:15,
+    margin:10
+   });
+  }catch(e){
+   svg.outerHTML='<div class="status">Barcode could not be generated.</div>';
+  }
+ });
+}
+
+async function search(){
+ const q=$("searchInput").value.trim();
+ const mode=$("searchMode").value;
+ if(!q){status("Enter product name or barcode.");return}
+ status("Searching...");
+ $("searchButton").disabled=true;
+ try{
+  let query=db.from("products").select("*").limit(40);
+  if(mode==="name")query=query.ilike("name","%"+q+"%");
+  else if(mode==="item_code")query=query.ilike("item_code","%"+q+"%");
+  else if(mode==="barcode")query=query.ilike("barcode","%"+q+"%");
+  else query=query.or("name.ilike.%"+q+"%,barcode.ilike.%"+q+"%,item_code.ilike.%"+q+"%,brand.ilike.%"+q+"%");
+  const {data,error}=await query;
+  if(error)throw error;
+  render(data||[]);
+  status((data||[]).length+" result(s) found.");
+ }catch(e){status("Search error: "+e.message)}
+ finally{$("searchButton").disabled=false}
+}
+
+async function addProduct(){
+ const name=$("pName").value.trim();
+ const barcode=$("pBarcode").value.trim();
+ if(!name||!barcode){adminStatus("Product name and barcode required.");return}
+ adminStatus("Adding product...");
+ const product={
+  name,barcode,
+  brand:$("pBrand").value.trim()||null,
+  item_code:$("pItem").value.trim()||null,
+  image_url:$("pImage").value.trim()||null
+ };
+ const {error}=await db.from("products").insert(product);
+ if(error){adminStatus("Error: "+error.message);return}
+ adminStatus("Product added successfully.");
+ ["pName","pBrand","pItem","pBarcode","pImage"].forEach(id=>$(id).value="");
+ await loadCount();
+ await search();
+}
+
+function parseCSV(text){
+ const rows=[];
+ let row=[],field="",quoted=false;
+ for(let i=0;i<text.length;i++){
+  const c=text[i],next=text[i+1];
+  if(c==='"'&&quoted&&next==='"'){field+='"';i++}
+  else if(c==='"')quoted=!quoted;
+  else if(c===","&&!quoted){row.push(field);field=""}
+  else if((c==="\n"||c==="\r")&&!quoted){
+   if(c==="\r"&&next==="\n")i++;
+   row.push(field);
+   if(row.some(x=>x.trim()))rows.push(row);
+   row=[];field="";
+  }else field+=c;
+ }
+ row.push(field);
+ if(row.some(x=>x.trim()))rows.push(row);
+ if(!rows.length)return [];
+ const headers=rows.shift().map(x=>x.trim().toLowerCase().replace(/^\uFEFF/,""));
+ return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]||"").trim()])))
+ .filter(p=>p.name&&p.barcode)
+ .map(p=>({name:p.name,barcode:p.barcode,brand:p.brand||null,item_code:p.item_code||null,image_url:p.image_url||null}));
+}
+
+async function uploadCSV(){
+ const file=$("csvFile").files[0];
+ if(!file){adminStatus("Select a CSV file first.");return}
+ adminStatus("Reading CSV...");
+ try{
+  const records=parseCSV(await file.text());
+  if(!records.length){adminStatus("No valid product rows found. Check CSV headers.");return}
+  const {error}=await db.from("products").insert(records);
+  if(error)throw error;
+  adminStatus(records.length+" products uploaded successfully.");
+  $("csvFile").value="";
+  await loadCount();
+ }catch(e){adminStatus("Upload error: "+e.message)}
+}
+
+async function updateAuthUI(){
+ const {data}=await db.auth.getSession();
+ const user=data.session?.user;
+ $("loginArea").classList.toggle("hidden",!!user);
+ $("adminTools").classList.toggle("hidden",!user);
+ $("adminToggle").textContent=user?"Admin Panel":"Admin Login";
+}
+
+async function login(){
+ const email=$("adminEmail").value.trim();
+ const password=$("adminPassword").value;
+ if(!email||!password){adminStatus("Enter email and password.");return}
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){adminStatus("Login error: "+error.message);return}
+ adminStatus("Login successful.");
+ await updateAuthUI();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ await updateAuthUI();
+ adminStatus("Logged out.");
+}
+
+function handleAction(action,index){
+ const p=currentResults[index];
+ if(!p)return;
+ const code=String(p.barcode||"");
+ if(action==="copy"){
+  if(navigator.clipboard?.writeText){
+   navigator.clipboard.writeText(code).then(()=>status("Barcode copied."));
+  }else status("Clipboard unavailable in this browser.");
+ }
+ if(action==="download"){
+  const svg=$("barcode-"+index);
+  if(!svg)return;
+  const clone=svg.cloneNode(true);
+  clone.setAttribute("xmlns","http://www.w3.org/2000/svg");
+  const blob=new Blob([new XMLSerializer().serializeToString(clone)],{type:"image/svg+xml"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="barcode-"+code+".svg";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+ }
+ if(action==="print"){
+  document.querySelectorAll(".item").forEach(x=>x.classList.remove("print-target"));
+  $("product-"+index).classList.add("print-target");
+  window.print();
+  $("product-"+index).classList.remove("print-target");
+ }
+}
+
+$("searchButton").addEventListener("click",search);
+$("searchInput").addEventListener("keydown",e=>{if(e.key==="Enter")search()});
+$("adminToggle").addEventListener("click",()=>$("adminPanel").classList.toggle("hidden"));
+$("loginButton").addEventListener("click",login);
+$("logoutButton").addEventListener("click",logout);
+$("addButton").addEventListener("click",addProduct);
+$("uploadButton").addEventListener("click",uploadCSV);
+$("results").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-action]");
+ if(b)handleAction(b.dataset.action,Number(b.dataset.index));
+});
+db.auth.onAuthStateChange(()=>updateAuthUI());
+(async()=>{await updateAuthUI();await loadCount()})();
+</script>
+</body>
+</html>
