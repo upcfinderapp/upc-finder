@@ -29,7 +29,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .result{border:1px solid #e3e8ef;padding:15px;border-radius:10px;margin-top:12px}
 .muted{color:#697586;font-size:13px}
 .hidden{display:none!important}
-.status{padding:10px;border-radius:8px;margin:10px 0;background:#eef4ff;color:#234}
+.status{padding:10px;border-radius:8px;margin:10px 0;background:#eef4ff;color:#234;white-space:pre-line}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .barcode{max-width:100%;height:auto;margin:12px 0}
 hr{border:0;border-top:1px solid #e6eaf0;margin:18px 0}
@@ -46,83 +46,87 @@ footer{text-align:center;color:#8992a1;padding:25px;font-size:13px}
 </header>
 
 <main>
-  <section id="publicArea">
-    <div class="card">
-      <h1>Find Product by Barcode</h1>
-      <p>Search products using product name, brand or barcode number.</p>
-      <div class="searchrow">
-        <input id="searchInput" placeholder="Enter product name or barcode">
-        <button id="searchBtn">Search</button>
-      </div>
-      <div id="searchMessage" class="muted"></div>
-      <div id="results"></div>
+<section id="publicArea">
+  <div class="card">
+    <h1>Find Product</h1>
+    <p>Search using Product Name, Brand, UPC / Barcode or Item ID.</p>
+    <div class="searchrow">
+      <input id="searchInput" placeholder="Enter product name, brand, UPC or Item ID">
+      <button id="searchBtn">Search</button>
+    </div>
+    <div id="searchMessage" class="muted"></div>
+    <div id="results"></div>
+  </div>
+
+  <div class="card">
+    <h2>Suggest a Product</h2>
+    <p>Can't find a product? Submit its details. Our team will review your suggestion.</p>
+    <form id="suggestForm">
+      <label>Product Name *</label>
+      <input id="sName" required placeholder="Enter product name">
+      <label>Barcode Number *</label>
+      <input id="sBarcode" required placeholder="Enter barcode">
+      <label>Brand</label>
+      <input id="sBrand" placeholder="Enter brand">
+      <label>Item Code</label>
+      <input id="sItem" placeholder="Enter item code">
+      <label>Product Image URL</label>
+      <input id="sImage" type="url" placeholder="https://example.com/image.jpg">
+      <button type="submit" id="suggestBtn">Submit Product</button>
+    </form>
+    <div id="suggestMessage" class="status hidden"></div>
+  </div>
+</section>
+
+<section id="adminPanel" class="hidden">
+  <div class="card">
+    <h2>Admin Panel</h2>
+    <p>Admin access is restricted to the authorised account.</p>
+    <div id="loginArea">
+      <label>Admin Email</label>
+      <input id="email" type="email" placeholder="Admin email">
+      <label>Password</label>
+      <input id="password" type="password" placeholder="Password">
+      <button id="loginBtn">Login</button>
+      <div id="loginMessage" class="status hidden"></div>
     </div>
 
-    <div class="card">
-      <h2>Suggest a Product</h2>
-      <p>Can't find a product? Submit its details. Our team will review your suggestion.</p>
-      <form id="suggestForm">
+    <div id="adminTools" class="hidden">
+      <div class="status">Admin logged in successfully.</div>
+      <button id="logoutBtn" class="danger">Logout</button>
+      <hr>
+
+      <h2>Add Product</h2>
+      <form id="addForm">
         <label>Product Name *</label>
-        <input id="sName" required placeholder="Enter product name">
-        <label>Barcode Number *</label>
-        <input id="sBarcode" required inputmode="numeric" placeholder="Enter barcode">
+        <input id="pName" required placeholder="Product name">
+        <label>Barcode *</label>
+        <input id="pBarcode" required placeholder="Barcode number">
         <label>Brand</label>
-        <input id="sBrand" placeholder="Enter brand">
+        <input id="pBrand" placeholder="Brand">
         <label>Item Code</label>
-        <input id="sItem" placeholder="Enter item code">
-        <label>Product Image URL</label>
-        <input id="sImage" type="url" placeholder="https://example.com/image.jpg">
-        <button type="submit" id="suggestBtn">Submit Product</button>
+        <input id="pItem" placeholder="Item code">
+        <label>Image URL</label>
+        <input id="pImage" type="url" placeholder="https://example.com/image.jpg">
+        <button type="submit" id="addBtn">Add Product</button>
       </form>
-      <div id="suggestMessage" class="status hidden"></div>
-    </div>
-  </section>
+      <div id="addMessage" class="status hidden"></div>
 
-  <section id="adminPanel" class="hidden">
-    <div class="card">
-      <h2>Admin Panel</h2>
-      <p>Admin access is restricted to the authorised account.</p>
-      <div id="loginArea">
-        <label>Admin Email</label>
-        <input id="email" type="email" placeholder="Admin email">
-        <label>Password</label>
-        <input id="password" type="password" placeholder="Password">
-        <button id="loginBtn">Login</button>
-        <div id="loginMessage" class="status hidden"></div>
-      </div>
+      <hr>
+      <h2>Upload Products CSV</h2>
+      <p class="muted">CSV headers: name, barcode, brand, item_code, image_url</p>
+      <p class="muted">Duplicate check: UPC + Item ID both must match.</p>
+      <input id="csvFile" type="file" accept=".csv,text/csv">
+      <button id="csvBtn">Upload CSV</button>
+      <div id="csvMessage" class="status hidden"></div>
 
-      <div id="adminTools" class="hidden">
-        <div class="status">Admin logged in successfully.</div>
-        <button id="logoutBtn" class="danger">Logout</button>
-        <hr>
-        <h2>Add Product</h2>
-        <form id="addForm">
-          <label>Product Name *</label>
-          <input id="pName" required placeholder="Product name">
-          <label>Barcode *</label>
-          <input id="pBarcode" required placeholder="Barcode number">
-          <label>Brand</label>
-          <input id="pBrand" placeholder="Brand">
-          <label>Item Code</label>
-          <input id="pItem" placeholder="Item code">
-          <label>Image URL</label>
-          <input id="pImage" type="url" placeholder="https://example.com/image.jpg">
-          <button type="submit" id="addBtn">Add Product</button>
-        </form>
-        <div id="addMessage" class="status hidden"></div>
-        <hr>
-        <h2>Upload Products CSV</h2>
-        <p class="muted">CSV headers: name, barcode, brand, item_code, image_url</p>
-        <input id="csvFile" type="file" accept=".csv,text/csv">
-        <button id="csvBtn">Upload CSV</button>
-        <div id="csvMessage" class="status hidden"></div>
-        <hr>
-        <h2>Pending Product Suggestions</h2>
-        <button id="refreshSuggestions" class="secondary">Refresh Suggestions</button>
-        <div id="suggestionsList"></div>
-      </div>
+      <hr>
+      <h2>Pending Product Suggestions</h2>
+      <button id="refreshSuggestions" class="secondary">Refresh Suggestions</button>
+      <div id="suggestionsList"></div>
     </div>
-  </section>
+  </div>
+</section>
 </main>
 
 <footer>UPC Finder · Product Barcode Search</footer>
@@ -133,7 +137,6 @@ const SUPABASE_KEY = "sb_publishable_75s2hGYhLuTjTqS25ccdnw_ZOsQy15p";
 const ADMIN_UID = "b007fcd9-0f89-44ec-b81b-90a07dcdf11a";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
 const $ = id => document.getElementById(id);
 
 function message(id, text, show=true) {
@@ -171,16 +174,25 @@ db.auth.onAuthStateChange(() => {
 async function searchProducts() {
   const q = $("searchInput").value.trim();
   if (!q) {
-    $("searchMessage").textContent = "Enter product name or barcode.";
+    $("searchMessage").textContent = "Enter product name, brand, UPC or Item ID.";
     $("results").innerHTML = "";
     return;
   }
+
   $("searchMessage").textContent = "Searching...";
   $("results").innerHTML = "";
 
-  const {data, error} = await db.from("products")
+  const safe = q.replace(/[%_\\,().]/g, " ").trim();
+  const filters = [
+    `name.ilike.%${safe}%`,
+    `brand.ilike.%${safe}%`,
+    `item_code.ilike.%${safe}%`,
+    `barcode.eq.${q}`
+  ].join(",");
+
+  const {data,error} = await db.from("products")
     .select("id,name,barcode,brand,item_code,image_url")
-    .or(`name.ilike.%${q.replace(/[,().]/g," ")}%,barcode.eq.${q}`)
+    .or(filters)
     .limit(30);
 
   if (error) {
@@ -258,14 +270,18 @@ async function submitSuggestion(e) {
     image_url:$("sImage").value.trim() || null,
     status:"pending"
   };
+
   if (!row.name || !row.barcode) return;
   $("suggestBtn").disabled = true;
+
   const {error} = await db.from("product_suggestions").insert(row);
   $("suggestBtn").disabled = false;
+
   if (error) {
     message("suggestMessage", "Submission failed. Please check the barcode and try again.");
     return;
   }
+
   $("suggestForm").reset();
   message("suggestMessage", "Thank you! Your product suggestion has been submitted for review.");
 }
@@ -276,15 +292,18 @@ async function login() {
     email:$("email").value.trim(),
     password:$("password").value
   });
+
   if (error) {
     message("loginMessage", "Login failed. Please check your email and password.");
     return;
   }
+
   if (data.user.id !== ADMIN_UID) {
     await db.auth.signOut();
     message("loginMessage", "This account is not authorised as admin.");
     return;
   }
+
   message("loginMessage", "Login successful.");
   updateAuthUI();
 }
@@ -296,6 +315,7 @@ async function logout() {
 
 async function addProduct(e) {
   e.preventDefault();
+
   const row = {
     name:$("pName").value.trim(),
     barcode:$("pBarcode").value.trim(),
@@ -303,13 +323,16 @@ async function addProduct(e) {
     item_code:$("pItem").value.trim() || null,
     image_url:$("pImage").value.trim() || null
   };
+
   $("addBtn").disabled = true;
   const {error} = await db.from("products").insert(row);
   $("addBtn").disabled = false;
+
   if (error) {
-    message("addMessage", "Could not add product. Check if barcode already exists.");
+    message("addMessage", "Could not add product. Please check the details and database policies.");
     return;
   }
+
   $("addForm").reset();
   message("addMessage", "Product added successfully.");
 }
@@ -317,62 +340,209 @@ async function addProduct(e) {
 function parseCSVLine(line) {
   const out = [];
   let value = "", quoted = false;
+
   for (let i=0; i<line.length; i++) {
     const c = line[i];
+
     if (c === '"') {
-      if (quoted && line[i+1] === '"') { value += '"'; i++; }
-      else quoted = !quoted;
+      if (quoted && line[i+1] === '"') {
+        value += '"';
+        i++;
+      } else {
+        quoted = !quoted;
+      }
     } else if (c === "," && !quoted) {
-      out.push(value); value = "";
-    } else value += c;
+      out.push(value);
+      value = "";
+    } else {
+      value += c;
+    }
   }
+
   out.push(value);
   return out;
+}
+
+function normalizeHeader(value) {
+  return String(value || "").trim().toLowerCase()
+    .replace(/[\s-]+/g,"_");
+}
+
+function normalizeCode(value) {
+  return String(value ?? "").trim();
 }
 
 async function uploadCSV() {
   const file = $("csvFile").files[0];
   if (!file) return message("csvMessage", "Please select a CSV file.");
-  const content = await file.text();
-  const lines = content.replace(/^\uFEFF/,"").split(/\r?\n/).filter(x=>x.trim());
-  if (lines.length < 2) return message("csvMessage", "CSV file has no product rows.");
 
-  const headers = parseCSVLine(lines[0]).map(x=>x.trim().toLowerCase());
-  const required = ["name","barcode"];
-  if (!required.every(h=>headers.includes(h))) {
-    return message("csvMessage", "CSV must contain name and barcode columns.");
+  $("csvBtn").disabled = true;
+  message("csvMessage", "Reading CSV file...");
+
+  try {
+    const content = await file.text();
+    const lines = content.replace(/^\uFEFF/,"")
+      .split(/\r?\n/)
+      .filter(x=>x.trim());
+
+    if (lines.length < 2) {
+      message("csvMessage", "CSV file has no product rows.");
+      return;
+    }
+
+    const headers = parseCSVLine(lines[0]).map(normalizeHeader);
+
+    const nameIndex = headers.indexOf("name");
+    const barcodeIndex = headers.indexOf("barcode") !== -1
+      ? headers.indexOf("barcode")
+      : headers.indexOf("upc");
+    const itemIndex = headers.indexOf("item_code") !== -1
+      ? headers.indexOf("item_code")
+      : headers.indexOf("item_id");
+    const brandIndex = headers.indexOf("brand");
+    const imageIndex = headers.indexOf("image_url");
+
+    if (nameIndex === -1 || barcodeIndex === -1 || itemIndex === -1) {
+      message("csvMessage", "CSV must contain name, barcode/UPC and item_code/Item ID columns.");
+      return;
+    }
+
+    const rows = [];
+    let invalid = 0;
+
+    for (const line of lines.slice(1)) {
+      const values = parseCSVLine(line);
+      const row = {
+        name:normalizeCode(values[nameIndex]),
+        barcode:normalizeCode(values[barcodeIndex]),
+        item_code:normalizeCode(values[itemIndex]),
+        brand:brandIndex !== -1 ? normalizeCode(values[brandIndex]) || null : null,
+        image_url:imageIndex !== -1 ? normalizeCode(values[imageIndex]) || null : null
+      };
+
+      if (!row.name || !row.barcode || !row.item_code) {
+        invalid++;
+        continue;
+      }
+
+      rows.push(row);
+    }
+
+    if (!rows.length) {
+      message("csvMessage", `No valid product rows found.\nInvalid rows: ${invalid}`);
+      return;
+    }
+
+    message("csvMessage", "Checking existing products...");
+
+    const barcodes = [...new Set(rows.map(r=>r.barcode))];
+    const itemCodes = [...new Set(rows.map(r=>r.item_code))];
+
+    const existing = [];
+    const batchSize = 500;
+
+    for (let i=0; i<Math.max(barcodes.length,itemCodes.length); i+=batchSize) {
+      const b = barcodes.slice(i,i+batchSize);
+      const c = itemCodes.slice(i,i+batchSize);
+
+      if (b.length) {
+        const {data,error} = await db.from("products")
+          .select("barcode,item_code")
+          .in("barcode",b);
+
+        if (error) throw error;
+        existing.push(...data);
+      }
+
+      if (c.length) {
+        const {data,error} = await db.from("products")
+          .select("barcode,item_code")
+          .in("item_code",c);
+
+        if (error) throw error;
+        existing.push(...data);
+      }
+    }
+
+    const existingPairs = new Set(
+      existing.map(p=>JSON.stringify([
+        normalizeCode(p.barcode),
+        normalizeCode(p.item_code)
+      ]))
+    );
+
+    const seenPairs = new Set();
+    const newRows = [];
+    let duplicateExisting = 0;
+    let duplicateCSV = 0;
+
+    for (const row of rows) {
+      const key = JSON.stringify([row.barcode,row.item_code]);
+
+      if (existingPairs.has(key)) {
+        duplicateExisting++;
+        continue;
+      }
+
+      if (seenPairs.has(key)) {
+        duplicateCSV++;
+        continue;
+      }
+
+      seenPairs.add(key);
+      newRows.push(row);
+    }
+
+    if (!newRows.length) {
+      message("csvMessage",
+        `Upload completed.\nUploaded: 0\nExisting duplicate pairs skipped: ${duplicateExisting}\nRepeated pairs in CSV skipped: ${duplicateCSV}\nInvalid rows: ${invalid}`
+      );
+      return;
+    }
+
+    message("csvMessage", "Uploading new products...");
+
+    let uploaded = 0;
+    let failed = 0;
+
+    for (let i=0; i<newRows.length; i+=100) {
+      const batch = newRows.slice(i,i+100);
+      const {error} = await db.from("products").insert(batch);
+
+      if (error) {
+        failed += batch.length;
+      } else {
+        uploaded += batch.length;
+      }
+    }
+
+    message("csvMessage",
+      `CSV processing completed.\n\nSuccessfully uploaded: ${uploaded}\nExisting duplicate pairs skipped: ${duplicateExisting}\nRepeated pairs in CSV skipped: ${duplicateCSV}\nInvalid rows: ${invalid}\nFailed rows: ${failed}`
+    );
+
+    if (uploaded > 0 && failed === 0) {
+      $("csvFile").value = "";
+    }
+
+  } catch (error) {
+    console.error(error);
+    message("csvMessage", "CSV upload failed. Please check your CSV format, database permissions and connection.");
+  } finally {
+    $("csvBtn").disabled = false;
   }
-
-  const rows = [];
-  for (const line of lines.slice(1)) {
-    const values = parseCSVLine(line);
-    const obj = {};
-    headers.forEach((h,i)=>obj[h] = (values[i] || "").trim());
-    if (!obj.name || !obj.barcode) continue;
-    rows.push({
-      name:obj.name,
-      barcode:obj.barcode,
-      brand:obj.brand || null,
-      item_code:obj.item_code || null,
-      image_url:obj.image_url || null
-    });
-  }
-
-  if (!rows.length) return message("csvMessage", "No valid product rows found.");
-  const {error} = await db.from("products").upsert(rows, {onConflict:"barcode"});
-  if (error) return message("csvMessage", "CSV upload failed. Please check your file.");
-  message("csvMessage", `${rows.length} product(s) uploaded successfully.`);
-  $("csvFile").value = "";
 }
 
 async function loadSuggestions() {
   const {data,error} = await db.from("product_suggestions")
-    .select("*").eq("status","pending").order("created_at",{ascending:false});
+    .select("*")
+    .eq("status","pending")
+    .order("created_at",{ascending:false});
 
   if (error) {
     $("suggestionsList").textContent = "Unable to load suggestions.";
     return;
   }
+
   if (!data.length) {
     $("suggestionsList").textContent = "No pending suggestions.";
     return;
@@ -395,31 +565,46 @@ async function loadSuggestions() {
 
 async function approveSuggestion(id) {
   const {data:s,error:readError} = await db.from("product_suggestions")
-    .select("*").eq("id",id).eq("status","pending").single();
+    .select("*")
+    .eq("id",id)
+    .eq("status","pending")
+    .single();
+
   if (readError || !s) return alert("Suggestion not found or already reviewed.");
 
   const {error:insertError} = await db.from("products").insert({
-    name:s.name, barcode:s.barcode, brand:s.brand,
-    item_code:s.item_code, image_url:s.image_url
+    name:s.name,
+    barcode:s.barcode,
+    brand:s.brand,
+    item_code:s.item_code,
+    image_url:s.image_url
   });
-  if (insertError) return alert("Product could not be added. Barcode may already exist.");
+
+  if (insertError) return alert("Product could not be added. Please check its details.");
 
   const {error:updateError} = await db.from("product_suggestions")
-    .update({status:"approved"}).eq("id",id);
+    .update({status:"approved"})
+    .eq("id",id);
+
   if (updateError) return alert("Product added, but suggestion status could not be updated. Please refresh.");
+
   alert("Suggestion approved and product added.");
   loadSuggestions();
 }
 
 async function rejectSuggestion(id) {
   const {error} = await db.from("product_suggestions")
-    .update({status:"rejected"}).eq("id",id);
+    .update({status:"rejected"})
+    .eq("id",id);
+
   if (error) return alert("Could not reject suggestion.");
   loadSuggestions();
 }
 
 $("searchBtn").addEventListener("click",searchProducts);
-$("searchInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchProducts()});
+$("searchInput").addEventListener("keydown",e=>{
+  if (e.key==="Enter") searchProducts();
+});
 $("suggestForm").addEventListener("submit",submitSuggestion);
 $("loginBtn").addEventListener("click",login);
 $("logoutBtn").addEventListener("click",logout);
